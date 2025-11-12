@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Análise de Dados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Estilo para o Dashboard - Adicione ao seu style.css ou mantenha aqui */
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .resultado h3 {
+            color: #e24507;
+        }
+        .item-analise {
+            background-color: #f9f9f9;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            border-left: 5px solid #007bff;
+        }
+        .combinacao-item {
+            background-color: #e6f7ff;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px dashed #007bff;
+            border-radius: 5px;
+        }
+        .combinacao-item strong {
+            color: #3d0ab4;
+        }
+        .lista-combinacoes {
+            margin-top: 5px;
+            padding-left: 20px;
+            font-size: 0.9em;
+        }
+        /* Estilos para as novas seções de match */
+        .match-entidade {
+            background-color: #fff3cd; /* Amarelo claro para Entidade */
+            border-left: 5px solid #ffc107;
+        }
+        .match-pessoa {
+            background-color: #d4edda; /* Verde claro para Pessoa */
+            border-left: 5px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dashboard de Análise de Dados</h1>
+</header>
+
+<div class="secao">
+    <h2>Resultados da Análise</h2>
+    <p>Total de Cadastros: <strong id="total-cadastros">...</strong></p>
+
+    <div class="resultado">
+        <h3>Contagem de Área de Atuação (Ordem Crescente)</h3>
+        <div id="analise-areas">Carregando...</div>
+    </div>
+
+    <div class="resultado">
+        <h3>CEPs Repetidos e Cadastros Relacionados (Mais de 1 Cadastro)</h3>
+        <div id="agrupamento-ceps-relacionados">Carregando...</div>
+    </div>
+
+    <div class="resultado">
+        <h3>Combinação Entidade vs Outros Cadastros (Mesmo CEP)</h3>
+        <div id="entidade-matches">Carregando...</div>
+    </div>
+
+    <div class="resultado">
+        <h3>Combinação Pessoa vs Entidades (Mesmo CEP)</h3>
+        <div id="pessoa-matches">Carregando...</div>
+    </div>
+
+</div>
+
+<script>
+    async function carregarAnalise() {
+        const analiseAreasDiv = document.getElementById('analise-areas');
+        const agrupamentoCepsDiv = document.getElementById('agrupamento-ceps-relacionados'); // NOVO ID
+        const entidadeMatchesDiv = document.getElementById('entidade-matches');
+        const pessoaMatchesDiv = document.getElementById('pessoa-matches');
+        const totalCadastrosSpan = document.getElementById('total-cadastros');
+        
+        try {
+            // Chama a rota de análise no Flask
+            const response = await fetch('/api/analise');
+            const data = await response.json();
+
+            if (response.ok) {
+                totalCadastrosSpan.textContent = data.total_cadastros;
+
+                // Renderiza Análise de Áreas
+                if (data.analise_areas.length > 0) {
+                    analiseAreasDiv.innerHTML = data.analise_areas.map(item => `
+                        <div class="item-analise">
+                            <strong>${item.area}</strong>: ${item.quantidade} vezes
+                        </div>
+                    `).join('');
+                } else {
+                    analiseAreasDiv.textContent = "Nenhum dado de área de atuação para análise.";
+                }
+
+                // --- NOVO: Renderiza Agrupamento de CEPs Relacionados ---
+                if (data.agrupamento_ceps_relacionados.length > 0) {
+                    agrupamentoCepsDiv.innerHTML = data.agrupamento_ceps_relacionados.map(item => {
+                        const listaCadastros = item.cadastros.map(c => `<li>${c}</li>`).join('');
+                        return `
+                            <div class="combinacao-item match-entidade">
+                                <strong>CEP: ${item.cep}</strong> (${item.quantidade} ocorrências)
+                                <ul class="lista-combinacoes">
+                                    ${listaCadastros}
+                                </ul>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    agrupamentoCepsDiv.textContent = "Nenhum CEP com 2 ou mais cadastros repetidos.";
+                }
+                // --- FIM NOVO ---
+
+
+                // Renderiza Combinações Entidade vs Outros
+                if (data.entidade_matches.length > 0) {
+                    entidadeMatchesDiv.innerHTML = data.entidade_matches.map(item => {
+                        const listaCadastros = item.outros_cadastros.map(c => `<li>${c}</li>`).join('');
+                        return `
+                            <div class="combinacao-item match-entidade">
+                                <strong>Entidade: ${item.entidade_nome}</strong> (CEP: ${item.entidade_cep})
+                                <p>Outros cadastros com o mesmo CEP (${item.outros_cadastros.length} ocorrências):</p>
+                                <ul class="lista-combinacoes">
+                                    ${listaCadastros}
+                                </ul>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    entidadeMatchesDiv.textContent = "Nenhuma Entidade cadastrada que combine com outros usuários pelo CEP.";
+                }
+
+                // Renderiza Combinações Pessoa vs Entidades
+                if (data.pessoa_matches.length > 0) {
+                    pessoaMatchesDiv.innerHTML = data.pessoa_matches.map(item => {
+                        const listaEntidades = item.entidades_combinadas.map(c => `<li>${c}</li>`).join('');
+                        return `
+                            <div class="combinacao-item match-pessoa">
+                                <strong>Pessoa: ${item.pessoa_nome}</strong> (CEP: ${item.pessoa_cep})
+                                <p>Entidades com o mesmo CEP (${item.entidades_combinadas.length} ocorrências):</p>
+                                <ul class="lista-combinacoes">
+                                    ${listaEntidades}
+                                </ul>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    pessoaMatchesDiv.textContent = "Nenhuma Pessoa cadastrada que combine com Entidades pelo CEP.";
+                }
+
+            } else {
+                // Se a resposta não for OK
+                analiseAreasDiv.textContent = `Erro ao carregar análise: ${data.erro || 'Desconhecido'}`;
+                agrupamentoCepsDiv.textContent = ''; // Atualizado
+                entidadeMatchesDiv.textContent = '';
+                pessoaMatchesDiv.textContent = '';
+                totalCadastrosSpan.textContent = 'ERRO';
+            }
+
+        } catch (error) {
+            analiseAreasDiv.textContent = 'Erro de comunicação com o servidor.';
+            agrupamentoCepsDiv.textContent = ''; // Atualizado
+            entidadeMatchesDiv.textContent = '';
+            pessoaMatchesDiv.textContent = '';
+            totalCadastrosSpan.textContent = 'ERRO';
+            console.error(error);
+        }
+    }
+
+    // Carrega a análise ao carregar a página
+    carregarAnalise();
+</script>
+
+</body>
+</html>

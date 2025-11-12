@@ -1,0 +1,131 @@
+/*Estilo*/
+body
+{
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 0;
+background-color: #f4f4f4;
+color: #333;
+}
+
+header
+{
+background-color: #3d0ab4;
+color: white;
+padding: 20px;
+text-align: center;
+box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+/*Versão com a imagem de fundo */
+background-image: url('logo.png'); /*logo.png está na pasta static*/
+background-size: 80px; /*Tamanho da logo de fundo*/
+background-repeat: no-repeat;
+background-position: center top; /*Centralização no topo do header*/
+padding-top: 100px; /* Aumenta o padding (espaço entre o conteúdo de um elemento e a margem) para o título não sobrepor a imagem */
+}
+
+/*Versão com Estilos para a legenda da imagem e o áudio (ainda falta resolver isso)*/
+header h1 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+.header-info {
+    margin: 10px auto;
+    max-width: fit-content;
+    padding: 5px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 5px;
+    color: #333;
+}
+.header-logo-legenda {
+    height: 30px;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+header audio {
+    margin-top: 15px;
+}
+
+
+/* Estilização para as Seções com <div> */
+.secao
+{
+background-color: rgb(87, 171, 228);
+margin: 20px auto;
+padding: 20px;
+border-radius: 8px;
+box-shadow: 0 0 10px rgb(253, 249, 249);
+max-width: 800px;
+}
+/* Versão com estilização específica para a Seção 3*/
+#secao-3
+{
+background-color: #ffc107; /*Tom de amarelo*/
+}
+
+/* Versão com ajuste da cor do texto*/
+#secao-3 h2 {
+color: #333; /* Muda a cor do título para preto para melhor contraste */
+border-bottom: 2px solid #0056b3; /* Ajusta a cor da linha, se desejar */
+}
+h2
+{
+color: #f6f7f8;
+border-bottom: 2px solid #007bff;
+padding-bottom: 5px;
+margin-top: 0;
+}
+
+/*Estilização do Rodapé com <div>*/
+#rodape
+{
+text-align: center; /*Alinhamento do texto centralizado*/
+background-color: #333;
+color: white;
+padding: 10px 0;
+margin-top: 30px;
+border-radius: 0;
+box-shadow: none;
+max-width: 100%; /*Ajustamento da largura*/
+}
+
+/*Estilização do formulário*/
+#cadastroForm label {
+display: block;
+margin-top: 10px;
+font-weight: bold;
+}
+
+#cadastroForm input[type="text"],
+#cadastroForm select {
+width: 100%;
+padding: 10px;
+margin-top: 5px;
+margin-bottom: 15px;
+border: 1px solid #ccc;
+border-radius: 4px;
+box-sizing: border-box; /*Por padrão a largura e a altura se aplicam apenas ao conteúdo do elemento, - border-box - garante que o padding (o preenchimento) e a borda não aumente a largura total*/
+}
+
+#cadastroForm button {
+background-color: #e24507;
+color: white;
+padding: 12px 20px;
+border: none;
+border-radius: 4px;
+cursor: pointer;
+font-size: 16px;
+transition: background-color 0.3s;
+}
+
+#cadastroForm button:hover {
+background-color: #218838;
+}
+
+/*Estilização para o campo "Outro" que aparece/desaparece*/
+#outroCampo
+{
+padding: 10px;
+border: 1px dashed #ccc;
+margin-bottom: 15px;
+}

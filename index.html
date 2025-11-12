@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <!--A seção head contém dados sobre os dados da páginas - metadados*/-->
+<head>
+    <!--charset - TTF-8 se refere a um documento que garante a utilização da maioria de caracteres de diversas líguas/-->
+    <meta charset="UTF-8">
+    <!--Viewport se ferere a um disgne responsivo, ajustável a vários tipos de tela /-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Voluntariado</title>
+    <!--Aqui há vários conceitos: referência que comunica com o CSS e com o Flask para gerar um caminho correto para o arquivo/-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!--Cabeçalho-->
+<header>
+    <h1>Bem-vindo(a) ao Projeto O Voluntariado</h1>
+    
+    <figure class="header-info">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo O Voluntariado" class="header-logo-legenda">
+        <figcaption>Logo do Projeto O Voluntariado, simbolizando a união e a ajuda mútua.</figcaption>
+    </figure>
+
+    <audio controls>
+        <source src="{{ url_for('static', filename='audio_descricao.mp3') }}" type="audio/mpeg">
+        <p>Quando o navegador não possui elemento de áudio. <a href="{{ url_for('static', filename='audio_descricao.mp3') }}">Baixe o áudio</a>.</p>
+    </audio>
+
+</header>
+<!--div são elementos de blocos, classe atribui uma classe ao div e classes são elementos são estilos CSS aplicados a vários elementos-->
+<div class="secao" id="secao-1">
+<!--h1 e o cabeçalho e h2 é o cabelhaço de nível 2-->
+    <h2>Seção 1: Apresentação</h2>
+    <p>Aqui você encontra a forma mais rápida para doar algumas horas do seu tempo para mudar a realidade de pessoas e comunidades.</p>
+</div>
+
+<div class="secao" id="secao-2">
+    <h2>Seção 2: Informações</h2>
+    <p>Aqui você encontra entidades e pessoas, facilitamos o encontro por CEP. Nosso empenho é construir uma rede de solidariedade</p>
+</div>
+
+<!--cadastroForm é essencial, type - text é o tipo de entrada de dados e required quer dizer que a informação é um requisito-->
+<div class="secao" id="secao-3">
+    <h2>Seção 3: Faça Parte! </h2>
+    <p>Agora você está a um passo de fazer parte de nossa rede voluntária. Se você for uma instituição, no sobrenome escreva: INSTITUIÇÃO e na opção de área de atuação, se forem múltiplas, escolha a opção OUTRAS e escreva TODAS</p>
+    <form id="cadastroForm">
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="sobrenome">Sobrenome:</label>
+        <input type="text" id="sobrenome" name="sobrenome" required>
+
+        <!--pattern (atributo regular - regex para que uma entrada input seja aceita) "[0-9]{5} -- significa cinco número de 0 a 9, -? -- significa que o hífem é opcional e [0-9]{3} significa uma sequência de mais três números de 0-9"-->
+        <!--label é um rótulo para a legenda para uma interface com o usuário-->
+        <label for="cep">CEP:</label>
+        <input type="text" id="cep" name="cep" pattern="[0-9]{5}-?[0-9]{3}" placeholder="Ex: 00000-000" required>
+
+        <label for="areaAtuacao">Área de Atuação:</label>
+        <select id="areaAtuacao" name="areaAtuacao" required>
+            <option value="">-- Selecione uma opção --</option>
+            <option value="saude">Saúde</option>
+            <option value="pedagogia">Pedagogia</option>
+            <option value="tecnologia">Tecnologia</option>
+            <option value="assistencia_social">Assistência Social</option>
+            <option value="advocacia">Advocacia</option>
+            <option value="instituicao">Instituição</option> <option value="outro">Outro (Especifique abaixo)</option>
+        </select>
+        <div id="outroCampo" style="display: none;">
+            <label for="outroEspecifique">Especifique a Área:</label>
+            <input type="text" id="outroEspecifique" name="outroEspecifique">
+        </div>
+        <!--submit é um tipo de botão que envia um formulário-->
+        <button type="submit">Cadastrar e Armazenar</button>
+    </form>
+
+    <p id="mensagem" style="margin-top: 15px; font-weight: bold;"></p>
+</div>
+
+<div class="secao" id="secao-4">
+    <h2>Seção 4: Conheça as ações voluntárias no Brasil</h2>
+    <p>https://www.gov.br/pt-br/categorias/meio-ambiente-e-clima/pesquisa-e-aprendizado/estagio-e-trabalho-voluntario</p>
+</div>
+
+<div class="secao" id="secao-5">
+    <h2>Seção 5: Contato</h2>
+    <p>Entre em contato ovoluntariado470@gmail.com.</p>
+</div>
+
+<div id="rodape" class="secao">
+    <p>&copy; 2025 Projeto O Voluntariado. Todos os direitos reservados.</p>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
