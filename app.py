@@ -1,13 +1,13 @@
 from flask import Flask, request, jsonify, render_template
 import sqlite3
 from collections import Counter
-from itertools import groupby # Importação adicional para auxiliar na combinação de cadastros
+from itertools import groupby # Percorre um iterável e devolve de saída, Tuplas (chave,grupo)
 
 app = Flask(__name__)
 # Nome do arquivo do banco de dados SQLite
 DATABASE = 'database.db'
 
-# --- Funções de Banco de Dados ---
+# Funções de Banco de Dados
 def get_db_connection():
     """Cria e retorna uma conexão com o banco de dados."""
     # Conexão com o banco, cria um arquivo caso não exista
@@ -17,7 +17,7 @@ def get_db_connection():
     return conn
 
 def init_db():
-    """Inicializa o banco de dados e cria a tabela 'usuarios'."""
+    """Aqui será feita a verificação da estrutura do Banco de dados e cria a tabela 'usuarios'. (init inicializa o database)"""
     conn = get_db_connection()
     # Usa 'with' para garantir que a conexão será fechada
     with conn:
@@ -66,7 +66,7 @@ def cadastro():
         print(f"Erro ao cadastrar: {e}")
         return jsonify({'erro': 'Erro interno do servidor ao processar o cadastro'}), 500
 
-# FUNÇÃO DE ANÁLISE ALTERADA
+# A análise alternada
 @app.route('/api/analise', methods=['GET'])
 def analise_dados():
     """Rota para analisar os dados armazenados."""
@@ -76,14 +76,14 @@ def analise_dados():
         usuarios_db = conn.execute("SELECT id, nome, sobrenome, areaAtuacao, cep FROM usuarios").fetchall()
         conn.close()
 
-        # Converte para lista de dicionários para facilitar o uso
+        # Converte para lista de dicionários para facilitar
         usuarios = [dict(u) for u in usuarios_db]
 
         # Extrai os dados em listas para contagens
         areas = [u['areaAtuacao'] for u in usuarios]
         ceps = [u['cep'] for u in usuarios]
 
-        # 1. Análise de Área de Atuação (Ordem Crescente de Área) 
+        # 1. Análise de Área de Atuação (em ordem crescente) 
         contagem_areas = Counter(areas)
         analise_areas = [{'area': area, 'quantidade': count} 
                          for area, count in sorted(contagem_areas.items())]
@@ -97,7 +97,7 @@ def analise_dados():
         ceps_mais_repetidos_contagem = sorted(ceps_mais_repetidos_contagem,
                                     key=lambda x: (-x['quantidade'], x['cep']))
 
-        # --- NOVO: Agrupamento de Cadastros por CEP (Para Relação no Dashboard) ---
+        # Agrupamento de Cadastros por CEP (Para Relação no Dashboard)
         # Ordena os usuários pelo CEP para usar a função groupby
         usuarios_ordenados = sorted(usuarios, key=lambda u: u['cep'])
         agrupamento_ceps_relacionados = []
@@ -114,12 +114,9 @@ def analise_dados():
                     'cadastros': lista_cadastros
                 })
 
-        # Ordena o agrupamento pelo número de cadastros (decrescente)
+        # Agrupamento pelo número de cadastros (decrescente)
         agrupamento_ceps_relacionados = sorted(agrupamento_ceps_relacionados, 
                                                key=lambda x: x['quantidade'], reverse=True)
-        # --- FIM NOVO ---
-
-
         # 3. Combinações Específicas por CEP
         # Filtra Entidades (Assumindo areaAtuacao == 'instituicao' ou 'Instituicao' como chave)
         # O HTML usa 'instituicao', vamos padronizar
@@ -127,7 +124,7 @@ def analise_dados():
         entidades = [u for u in usuarios if u['areaAtuacao'] == ENTIDADE_CHAVE]
         pessoas_voluntarias = [u for u in usuarios if u['areaAtuacao'] != ENTIDADE_CHAVE]
 
-        # 3.1. Entidade vs Outros (Entidades que veem outros cadastros no mesmo CEP)
+        # 3.1. Entidade x Outros (Entidades que veem outros cadastros no mesmo CEP)
         entidade_matches = []
         for entidade in entidades:
             matches_cep = [
@@ -142,7 +139,7 @@ def analise_dados():
                     'outros_cadastros': matches_cep
                 })
 
-        # 3.2. Pessoa vs Entidade (Pessoas que veem Entidades no mesmo CEP)
+        # 3.2. Pessoa x Entidade (Pessoas que veem Entidades no mesmo CEP)
         pessoa_matches = []
         for pessoa in pessoas_voluntarias:
             matches_entidades = [
@@ -174,7 +171,7 @@ def analise_dados():
         print(f"Erro ao analisar dados: {e}")
         return jsonify({'erro': 'Erro interno do servidor ao realizar a análise'}), 500
 
-# Rotas de Visualização (Opcional: para o Dashboard de Análise) 
+# Rotas de Visualização  
 
 @app.route('/dashboard')
 def dashboard():
